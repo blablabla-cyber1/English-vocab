@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<title>Word Practice — Day 1</title>
+<style>
+*{box-sizing:border-box;}
+html{color-scheme:light !important; background:#fff0f6 !important;}
+:root{
+--ink:#3d2c38;
+--paper:#fdf7f6;
+--accent:#b5476b;
+--accent2:#9c7bb0;
+--accent3:#e8b4c8;
+--soft:#f5e6ec;
+--good:#3f8f6d;
+--bad:#b5474f;
+--gold:#c9a15a;
+}
+body{
+margin:0;
+font-family:Georgia,'Times New Roman',serif;
+background:
+radial-gradient(circle at 10% 0%, #f8ecf1 0%, transparent 45%),
+radial-gradient(circle at 95% 15%, #f1eaf5 0%, transparent 45%),
+#fdf7f6 !important;
+color:#3d2c38 !important;
+line-height:1.6;
+-webkit-font-smoothing:antialiased;
+}
+main, section, .panel{ background:transparent !important; }
+input, textarea, select, button{ color-scheme:light; }
+
+header{
+background:linear-gradient(135deg,#c98aa3,#a67bb8);
+color:#ffffff;
+padding:30px 18px 24px;
+text-align:center;
+border-radius:0 0 18px 18px;
+box-shadow:0 3px 16px rgba(150,80,110,0.28);
+position:relative;
+}
+header .kicker{
+font-family:Arial,sans-serif;
+font-size:0.68em;
+letter-spacing:4px;
+text-transform:uppercase;
+opacity:0.85;
+margin-bottom:6px;
+}
+header h1{
+margin:0 0 8px;
+font-size:1.65em;
+font-family:Georgia,'Times New Roman',serif;
+font-weight:normal;
+letter-spacing:0.3px;
+}
+header p{margin:0;font-size:0.88em;opacity:0.95;font-family:Arial,sans-serif;letter-spacing:0.3px;}
+
+nav{
+display:flex;
+flex-wrap:wrap;
+gap:7px;
+padding:14px 12px;
+background:#f7eef1;
+position:sticky;
+top:0;
+z-index:10;
+justify-content:center;
+box-shadow:0 1px 8px rgba(150,80,110,0.1);
+}
+nav button{
+font-family:Arial,sans-serif;
+font-weight:600;
+font-size:0.8em;
+letter-spacing:0.2px;
+padding:8px 15px;
+border:1px solid #ecd7de;
+border-radius:20px;
+background:#ffffff;
+color:#7a4a5c;
+cursor:pointer;
+transition:0.2s;
+}
+nav button.active, nav button:hover{
+background:#b5476b;
+border-color:#b5476b;
+color:white;
+}
+
+main{
+max-width:760px;
+margin:0 auto;
+padding:20px 16px 70px;
+}
+.panel{display:none;}
+.panel.active{display:block; animation:fade 0.35s;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+h2{
+color:#8a3a56;
+font-family:Georgia,'Times New Roman',serif;
+font-weight:normal;
+font-size:1.4em;
+letter-spacing:0.2px;
+border-bottom:1px solid #ecd7de;
+padding-bottom:10px;
+display:flex; align-items:center; gap:8px;
+}
+h2 .icon{color:var(--gold); font-size:0.75em;}
+
+.word-card{
+background:#ffffff;
+border:1px solid #f0dde5;
+border-left:4px solid var(--accent2);
+padding:14px 18px;
+margin:12px 0;
+border-radius:8px;
+box-shadow:0 1px 6px rgba(150,80,110,0.08);
+transition:box-shadow 0.15s;
+}
+.word-card:hover{box-shadow:0 3px 12px rgba(150,80,110,0.14);}
+.word-card b{color:var(--accent);font-size:1.1em;}
+.word-card .pos{
+font-family:Arial,sans-serif;
+font-size:0.72em;
+color:#a98;
+text-transform:uppercase;
+letter-spacing:0.4px;
+margin-left:6px;
+}
+.word-card .ex{font-style:italic;color:#7a5568;margin-top:4px;}
+
+button.action{
+font-family:Arial,sans-serif;
+font-weight:600;
+background:#b5476b;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:6px;
+cursor:pointer;
+font-size:0.9em;
+letter-spacing:0.2px;
+margin:6px 8px 6px 0;
+box-shadow:0 1px 4px rgba(150,80,110,0.25);
+transition:background 0.15s, transform 0.1s;
+}
+button.action:active{transform:scale(0.97);}
+button.action:hover{background:#9c3a5a;}
+
+.quiz-q{background:#ffffff;border:1px solid #f0dde5;padding:16px;border-radius:8px;margin-bottom:14px;box-shadow:0 1px 6px rgba(150,80,110,0.06);}
+.quiz-q p.qtext{font-weight:600;margin-top:0;color:#3d2c38;font-family:Arial,sans-serif;font-size:0.95em;}
+.opt{
+display:block;
+width:100%;
+text-align:left;
+font-family:Arial,sans-serif;
+background:var(--soft);
+color:#4a2f3b;
+border:1px solid transparent;
+padding:9px 14px;
+margin:5px 0;
+border-radius:6px;
+cursor:pointer;
+transition:0.15s;
+}
+.opt:hover:not(:disabled){background:#eed0dc; border-color:#e0b3c4;}
+.opt.correct{background:var(--good);color:white; animation:pop 0.3s;}
+.opt.wrong{background:var(--bad);color:white; animation:shake 0.3s;}
+.opt:disabled{cursor:default;}
+@keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.03);}100%{transform:scale(1);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-3px);}75%{transform:translateX(3px);}}
+#quizProgressWrap{background:#f0dde5;border-radius:20px;height:8px;overflow:hidden;margin:12px 0;}
+#quizProgressBar{background:#b5476b;height:100%;width:0%;transition:width 0.4s;}
+#quizScore{font-family:Arial,sans-serif;font-weight:600;margin-top:10px;color:#8a3a56;}
+
+.story p{font-size:1.05em;}
+.story b{color:var(--accent); background:#f5e0e8; padding:0 4px; border-radius:4px;}
+.dialogue p{margin:8px 0; background:#ffffff; border:1px solid #f0dde5; padding:9px 13px; border-radius:8px;}
+.dialogue b{color:var(--accent2);}
+
+textarea{
+width:100%;
+min-height:90px;
+font-family:Arial,sans-serif;
+padding:10px;
+border-radius:6px;
+border:1px solid #e0c3ce;
+font-size:0.95em;
+background:#ffffff;
+color:#1a1a1a;
+}
+textarea:focus{outline:none; border-color:var(--accent);}
+.prompt{background:#ffffff;border:1px solid #f0dde5;padding:14px;border-radius:8px;margin-bottom:14px;box-shadow:0 1px 6px rgba(150,80,110,0.06);}
+.prompt b{color:var(--accent);}
+
+#cwGrid{
+display:grid;
+gap:3px;
+margin:14px 0;
+overflow-x:auto;
+}
+.cw-cell{
+width:27px;height:27px;
+display:flex;align-items:center;justify-content:center;
+position:relative;
+}
+.cw-cell input{
+width:100%;height:100%;
+text-align:center;
+text-transform:uppercase;
+border:1px solid #d9b9c6;
+border-radius:3px;
+font-size:0.85em;
+padding:0;
+font-family:Arial,sans-serif;
+background:#ffffff;
+color:#1a1a1a;
+}
+.cw-cell input.ok{background:#e1f2e8; border-color:var(--good);}
+.cw-cell input.bad{background:#f7e0e2; border-color:var(--bad);}
+.cw-blank{background:transparent;}
+.cw-num{
+position:absolute;top:-1px;left:1px;
+font-size:0.5em;color:#a05a75;font-family:Arial,sans-serif;font-weight:bold;
+}
+.clues{font-family:Arial,sans-serif;font-size:0.88em; background:#fff; border:1px solid #f0dde5; padding:12px 16px; border-radius:8px;}
+.clues h4{margin-bottom:4px;color:var(--accent2);font-weight:600;}
+
+.scramble-letters{
+font-family:'Courier New',monospace;
+font-size:1.6em;
+letter-spacing:8px;
+background:#f5e6ec;
+border:1px solid #eccdd8;
+padding:12px 18px;
+border-radius:8px;
+display:inline-block;
+margin-bottom:10px;
+}
+input.text-answer{
+font-family:Arial,sans-serif;
+padding:9px 12px;
+border-radius:6px;
+border:1px solid #e0c3ce;
+font-size:0.95em;
+margin-right:6px;
+background:#ffffff;
+color:#1a1a1a;
+}
+input.text-answer:focus{outline:none; border-color:var(--accent);}
+
+.match-grid{display:flex;gap:20px;flex-wrap:wrap;font-family:Arial,sans-serif;}
+.match-col{flex:1;min-width:220px;}
+.match-item{
+background:#ffffff;
+border:1px solid var(--soft);
+padding:9px 13px;
+border-radius:6px;
+margin-bottom:7px;
+cursor:pointer;
+font-size:0.88em;
+transition:0.15s;
+}
+.match-item:hover{border-color:var(--accent2);}
+.match-item.selected{border-color:var(--accent2); background:#f0e9f5;}
+.match-item.matched{background:var(--good);color:white;border-color:var(--good);cursor:default;}
+
+.fill-blank{background:#ffffff;border:1px solid #f0dde5;padding:12px;border-radius:8px;margin-bottom:12px;}
+.feedback{font-family:Arial,sans-serif;font-size:0.85em;margin-top:4px;font-weight:600;}
+.feedback.good{color:var(--good);}
+.feedback.bad{color:var(--bad);}
+.banklist{font-family:Arial,sans-serif;background:#f5e6ec;border:1px solid #eccdd8;padding:9px 14px;border-radius:6px;font-size:0.85em;margin-bottom:12px;}
+
+#soundToggle{
+position:fixed; bottom:18px; right:18px;
+background:#ffffff;
+border:1px solid #e0c3ce;
+color:#8a3a56; border-radius:50%;
+width:46px; height:46px; font-size:1.2em;
+box-shadow:0 2px 10px rgba(150,80,110,0.2);
+cursor:pointer; z-index:20;
+}
+#streakBadge{
+font-family:Arial,sans-serif; font-weight:600;
+background:#f5e6ec; color:#8a3a56;
+display:inline-block; padding:4px 12px; border-radius:20px;
+font-size:0.72em;
+margin-left:8px;
+}
+.confetti-piece{
+position:fixed; top:-10px; width:9px; height:9px; border-radius:2px;
+z-index:999; pointer-events:none;
+}
+@keyframes fallSpin{
+0%{transform:translateY(0) rotate(0deg); opacity:1;}
+100%{transform:translateY(100vh) rotate(720deg); opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="kicker">Daily Vocabulary Studio</div>
+<h1>Word Practice · Day 1</h1>
+<p>persistent · audacious · vulnerable · dimmed · neglected · dormant · spontaneously</p>
+</header>
+
+<nav id="tabs">
+<button data-tab="learn" class="active">Learn</button>
+<button data-tab="quiz">Quiz</button>
+<button data-tab="crossword">💖 Crossword</button>
+<button data-tab="story">📖 Story</button>
+<button data-tab="situation">💬 Situation</button>
+<button data-tab="conversation">🗣️ Conversation</button>
+<button data-tab="writing">✏️ Writing</button>
+<button data-tab="games">🎮 Games</button>
+</nav>
+
+<button id="soundToggle" title="Toggle sound">🔊</button>
+
+<main>
+
+<!-- LEARN -->
+<section class="panel active" id="learn">
+<h2><span class="icon">✦</span> Today's Words</h2>
+<div class="word-card"><b>persistent</b><span class="pos">adjective</span><div>Continuing firmly, even when it's difficult or people resist.</div><div class="ex">"Despite three rejections, she was persistent and kept applying."</div></div>
+<div class="word-card"><b>audacious</b><span class="pos">adjective</span><div>Bold and daring, willing to take big risks.</div><div class="ex">"It was an audacious plan — quitting his job with no backup."</div></div>
+<div class="word-card"><b>vulnerable</b><span class="pos">adjective</span><div>Open to being hurt, physically or emotionally.</div><div class="ex">"Sharing her real feelings made her feel vulnerable."</div></div>
+<div class="word-card"><b>dimmed</b><span class="pos">verb / adjective</span><div>Made less bright, or became less bright/strong.</div><div class="ex">"The lights dimmed as the movie started."</div></div>
+<div class="word-card"><b>neglected</b><span class="pos">adjective / verb</span><div>Not given enough care or attention.</div><div class="ex">"The neglected garden was full of weeds."</div></div>
+<div class="word-card"><b>dormant</b><span class="pos">adjective</span><div>Inactive for now, but able to become active later.</div><div class="ex">"The volcano has been dormant for 200 years."</div></div>
+<div class="word-card"><b>spontaneously</b><span class="pos">adverb</span><div>Done suddenly and naturally, without planning.</div><div class="ex">"They spontaneously decided to drive to the beach."</div></div>
+</section>
+
+<!-- QUIZ -->
+<section class="panel" id="quiz">
+<h2><span class="icon">✦</span> Quiz <span id="streakBadge">Streak: 0</span></h2>
+<div id="quizProgressWrap"><div id="quizProgressBar"></div></div>
+<div id="quizContainer"></div>
+<div id="quizScore"></div>
+</section>
+
+<!-- CROSSWORD -->
+<section class="panel" id="crossword">
+<h2><span class="icon">✦</span> Crossword</h2>
+<p style="font-family:Arial,sans-serif;font-size:0.9em;">Fill in every word. Press <b>Check</b> to see which letters are right.</p>
+<button class="action" onclick="checkCrossword()">✅ Check</button>
+<button class="action" onclick="revealCrossword()">Reveal</button>
+<div id="cwGrid"></div>
+<div class="clues" id="cwClues"></div>
+</section>
+
+<!-- STORY -->
+<section class="panel" id="story">
+<h2><span class="icon">✦</span> Short Story</h2>
+<div class="story">
+<p>The old house at the end of the lane had a <b>neglected</b> garden — no one had touched it in years. Beneath the dead leaves, though, something was only <b>dormant</b>, not gone. Mira had been <b>persistent</b> all spring, pulling weeds every evening after work, even when her hands ached and her neighbors thought she was wasting her time.</p>
+<p>One warm night, as the streetlights <b>dimmed</b> and the sky turned violet, she noticed a single green shoot pushing through the soil. It felt almost <b>vulnerable</b>, so fragile she was afraid to touch it. Then, without planning it at all, she <b>spontaneously</b> called her sister and said, "Come see this — I did something a little <b>audacious</b>. I think I brought this whole garden back to life."</p>
+</div>
+</section>
+
+<!-- SITUATION -->
+<section class="panel" id="situation">
+<h2><span class="icon">✦</span> Real-Life Situation</h2>
+<p style="font-family:Arial,sans-serif;">Imagine this: you're talking to a coworker about a big career decision.</p>
+<div class="dialogue">
+<p><b>Sam:</b> I heard you're leaving your job to start your own business. That's pretty <b>audacious</b>.</p>
+<p><b>Jess:</b> Honestly, it feels <b>vulnerable</b> too — like anything could go wrong.</p>
+<p><b>Sam:</b> Sure, but you've always been <b>persistent</b>. You don't give up easily.</p>
+<p><b>Jess:</b> True. I've had this idea <b>dormant</b> in my head for years. I just never acted on it.</p>
+<p><b>Sam:</b> What changed?</p>
+<p><b>Jess:</b> Honestly? Nothing planned — I just <b>spontaneously</b> decided last week. I'd felt <b>neglected</b> at work for so long, ignored for every promotion, and the light in me had kind of <b>dimmed</b>. I want it back.</p>
+</div>
+</section>
+
+<!-- CONVERSATION PRACTICE -->
+<section class="panel" id="conversation">
+<h2><span class="icon">✦</span> Conversation Practice</h2>
+<p style="font-family:Arial,sans-serif;">Read Sam's lines out loud, then answer as "Jess" using the word suggested — in your own words. Type your answer to practice writing it too.</p>
+<div class="prompt"><b>Sam:</b> "Why do people say you're so persistent?"<br><textarea placeholder="Answer using 'persistent'..."></textarea></div>
+<div class="prompt"><b>Sam:</b> "Wasn't it scary to do something so audacious?"<br><textarea placeholder="Answer using 'audacious'..."></textarea></div>
+<div class="prompt"><b>Sam:</b> "Did you feel vulnerable telling your boss?"<br><textarea placeholder="Answer using 'vulnerable'..."></textarea></div>
+<div class="prompt"><b>Sam:</b> "You said the idea was dormant for years — why?"<br><textarea placeholder="Answer using 'dormant'..."></textarea></div>
+<p style="font-family:Arial,sans-serif;font-size:0.85em;color:#9a6a85;">💡 Tip: try saying your answers out loud too — speaking them helps you remember the words faster than typing alone.</p>
+</section>
+
+<!-- WRITING -->
+<section class="panel" id="writing">
+<h2><span class="icon">✦</span> Writing Practice</h2>
+<div class="prompt"><b>1.</b> Write two sentences about a time you were <b>persistent</b> about something, even when it was hard.
+<textarea></textarea>
+</div>
+<div class="prompt"><b>2.</b> Describe a plant, skill, or friendship that has been <b>dormant</b> and might become active again. Use "neglected" or "dimmed" too if you can.
+<textarea></textarea>
+</div>
+<div class="prompt"><b>3.</b> Write about a moment you did something <b>spontaneously</b> that turned out to be a little <b>audacious</b>.
+<textarea></textarea>
+</div>
+<div class="prompt"><b>4.</b> Write one sentence describing a time you felt <b>vulnerable</b>.
+<textarea></textarea>
+</div>
+</section>
+
+<!-- GAMES -->
+<section class="panel" id="games">
+<h2><span class="icon">✦</span> Games</h2>
+
+<h3>🔤 Word Scramble</h3>
+<div id="scrambleArea"></div>
+<button class="action" onclick="nextScramble()">➡️ Next word</button>
+
+<hr style="margin:26px 0; border:none; border-top:3px dashed #ffc2dd;">
+
+<h3>🔗 Match the Meaning</h3>
+<p style="font-family:Arial,sans-serif;font-size:0.9em;">Click a word, then click its meaning.</p>
+<div class="match-grid">
+<div class="match-col" id="matchWords"></div>
+<div class="match-col" id="matchDefs"></div>
+</div>
+
+<hr style="margin:26px 0; border:none; border-top:3px dashed #ffc2dd;">
+
+<h3>✏️ Fill in the Blank</h3>
+<div id="fillBlankArea"></div>
+<button class="action" onclick="checkFillBlanks()">✅ Check answers</button>
+<div id="fillScore" class="feedback"></div>
+</section>
+
+</main>
+
+<script>
+const words = ["persistent","audacious","vulnerable","dimmed","neglected","dormant","spontaneously"];
+const defs = {
+persistent:"continuing firmly despite difficulty",
+audacious:"bold and daring, willing to take risks",
+vulnerable:"open to being hurt or harmed",
+dimmed:"made or became less bright",
+neglected:"not given enough care or attention",
+dormant:"inactive now, but able to wake up later",
+spontaneously:"done suddenly, without planning"
+};
+
+// ===== SOUND EFFECTS (Web Audio synth, no files needed) =====
+let soundOn = true;
+let actx = null;
+function getCtx(){
+if(!actx){ actx = new (window.AudioContext || window.webkitAudioContext)(); }
+return actx;
+}
+function tone(freq, start, dur, type='sine', gain=0.15){
+const ctx = getCtx();
+const osc = ctx.createOscillator();
+const g = ctx.createGain();
+osc.type = type;
+osc.frequency.value = freq;
+g.gain.value = gain;
+osc.connect(g); g.connect(ctx.destination);
+osc.start(ctx.currentTime + start);
+g.gain.setValueAtTime(gain, ctx.currentTime+start);
+g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+start+dur);
+osc.stop(ctx.currentTime + start + dur + 0.02);
+}
+function playClick(){ if(!soundOn) return; tone(880,0,0.06,'sine',0.08); }
+function playCorrect(){
+if(!soundOn) return;
+tone(523.25,0,0.12,'sine',0.13);
+tone(659.25,0.1,0.12,'sine',0.13);
+tone(783.99,0.2,0.18,'sine',0.13);
+}
+function playWrong(){
+if(!soundOn) return;
+tone(300,0,0.15,'sawtooth',0.08);
+tone(220,0.12,0.2,'sawtooth',0.08);
+}
+function playSparkle(){
+if(!soundOn) return;
+[880,988,1175,1319].forEach((f,i)=>tone(f, i*0.07, 0.1,'triangle',0.09));
+}
+document.getElementById('soundToggle').addEventListener('click',()=>{
+soundOn = !soundOn;
+document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+if(soundOn) playClick();
+});
+
+// ===== CONFETTI =====
+function confettiBurst(){
+const colors = ['#ff5c96','#c869d1','#ff9ecb','#ffd166','#8ecae6'];
+for(let i=0;i<40;i++){
+const piece = document.createElement('div');
+piece.className='confetti-piece';
+piece.style.left = Math.random()*100+'vw';
+piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+piece.style.animation = `fallSpin ${1.2+Math.random()*1.2}s ease-in forwards`;
+piece.style.animationDelay = (Math.random()*0.3)+'s';
+document.body.appendChild(piece);
+setTimeout(()=>piece.remove(), 3000);
+}
+}
+
+// TAB NAV
+document.querySelectorAll('#tabs button').forEach(btn=>{
+btn.addEventListener('click',()=>{
+playClick();
+document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.getElementById(btn.dataset.tab).classList.add('active');
+});
+});
+
+// QUIZ
+const quizData = [
+{q:"Which word means 'not given enough care or attention'?", options:["dormant","neglected","dimmed","audacious"], answer:"neglected"},
+{q:"'The volcano has been ___ for 200 years' — inactive but could wake up.", options:["persistent","vulnerable","dormant","spontaneously"], answer:"dormant"},
+{q:"Which word describes doing something bold and risky?", options:["audacious","dimmed","neglected","persistent"], answer:"audacious"},
+{q:"'Despite many failures, she stayed ___ and kept trying.'", options:["dormant","vulnerable","persistent","dimmed"], answer:"persistent"},
+{q:"Which word means 'open to being hurt emotionally'?", options:["audacious","vulnerable","neglected","dormant"], answer:"vulnerable"},
+{q:"'The lights ___ as the movie began.'", options:["dimmed","neglected","persistent","audacious"], answer:"dimmed"},
+{q:"Which word describes an action done suddenly, without planning?", options:["dormant","spontaneously","neglected","vulnerable"], answer:"spontaneously"}
+];
+let score=0, answered=0, streak=0;
+function buildQuiz(){
+const c = document.getElementById('quizContainer');
+quizData.forEach((item,i)=>{
+const div = document.createElement('div');
+div.className='quiz-q';
+const p = document.createElement('p');
+p.className='qtext';
+p.textContent = (i+1)+". "+item.q;
+div.appendChild(p);
+const shuffled = [...item.options].sort(()=>Math.random()-0.5);
+shuffled.forEach(opt=>{
+const b = document.createElement('button');
+b.className='opt';
+b.textContent=opt;
+b.onclick=()=>{
+const buttons = div.querySelectorAll('.opt');
+buttons.forEach(x=>x.disabled=true);
+if(opt===item.answer){
+b.classList.add('correct'); score++; streak++;
+playCorrect();
+} else {
+b.classList.add('wrong');
+streak=0;
+playWrong();
+buttons.forEach(x=>{if(x.textContent===item.answer)x.classList.add('correct');});
+}
+answered++;
+document.getElementById('streakBadge').textContent = "Streak: "+streak;
+document.getElementById('quizProgressBar').style.width = (answered/quizData.length*100)+'%';
+let msg = "Score: "+score+" / "+quizData.length;
+if(answered===quizData.length){
+msg += score===quizData.length ? " — Perfect score." : " — nice work.";
+if(score===quizData.length){ confettiBurst(); playSparkle(); }
+}
+document.getElementById('quizScore').textContent = msg;
+};
+div.appendChild(b);
+});
+c.appendChild(div);
+});
+}
+buildQuiz();
+
+// CROSSWORD
+const cwWords = [
+{word:"DORMANT", row:0, col:0, dir:"H", num:1},
+{word:"NEGLECTED", row:0, col:5, dir:"V", num:2},
+{word:"PERSISTENT", row:1, col:8, dir:"V", num:3},
+{word:"VULNERABLE", row:3, col:3, dir:"H", num:4},
+{word:"DIMMED", row:5, col:7, dir:"H", num:5},
+{word:"SPONTANEOUSLY", row:9, col:5, dir:"H", num:6},
+{word:"AUDACIOUS", row:9, col:10, dir:"V", num:7}
+];
+const cwClueText = {
+1:"1-Across: inactive for now, but able to become active later",
+2:"2-Down: not given enough care or attention",
+3:"3-Down: continuing firmly despite difficulty",
+4:"4-Across: open to being hurt, physically or emotionally",
+5:"5-Across: made or became less bright",
+6:"6-Across: done suddenly, without planning",
+7:"7-Down: bold and daring, willing to take risks"
+};
+let maxRow=0, maxCol=0;
+const cwCells = {};
+cwWords.forEach(w=>{
+for(let i=0;i<w.word.length;i++){
+const r = w.dir==="H"? w.row : w.row+i;
+const c = w.dir==="H"? w.col+i : w.col;
+maxRow=Math.max(maxRow,r); maxCol=Math.max(maxCol,c);
+const key=r+"*"+c;
+if(!cwCells[key]) cwCells[key]={letter:w.word[i]};
+if(i===0){ cwCells[key].num = w.num; }
+}
+});
+function buildCrossword(){
+const grid = document.getElementById('cwGrid');
+grid.style.gridTemplateColumns = `repeat(${maxCol+1}, 27px)`;
+for(let r=0;r<=maxRow;r++){
+for(let c=0;c<=maxCol;c++){
+const key=r+"*"+c;
+const cellDiv = document.createElement('div');
+cellDiv.className='cw-cell';
+if(cwCells[key]){
+const inp = document.createElement('input');
+inp.maxLength=1;
+inp.dataset.r=r; inp.dataset.c=c;
+inp.addEventListener('input',()=>playClick());
+cellDiv.appendChild(inp);
+if(cwCells[key].num){
+const numSpan = document.createElement('span');
+numSpan.className='cw-num';
+numSpan.textContent=cwCells[key].num;
+cellDiv.appendChild(numSpan);
+}
+} else {
+cellDiv.classList.add('cw-blank');
+}
+grid.appendChild(cellDiv);
+}
+}
+const cluesDiv = document.getElementById('cwClues');
+let html = "<h4>💡 Clues</h4><ul>";
+Object.keys(cwClueText).sort((a,b)=>a-b).forEach(n=>{
+html+="<li>"+cwClueText[n]+"</li>";
+});
+html+="</ul>";
+cluesDiv.innerHTML = html;
+}
+buildCrossword();
+function checkCrossword(){
+playClick();
+let allCorrect = true;
+document.querySelectorAll('#cwGrid input').forEach(inp=>{
+const key=inp.dataset.r+"*"+inp.dataset.c;
+const correct = cwCells[key].letter;
+inp.classList.remove('ok','bad');
+if(inp.value.toUpperCase()===correct){
+inp.classList.add('ok');
+} else if(inp.value!==''){
+inp.classList.add('bad');
+allCorrect = false;
+} else {
+allCorrect = false;
+}
+});
+if(allCorrect){ confettiBurst(); playSparkle(); }
+else { playWrong(); }
+}
+function revealCrossword(){
+playSparkle();
+document.querySelectorAll('#cwGrid input').forEach(inp=>{
+const key=inp.dataset.r+"*"+inp.dataset.c;
+inp.value = cwCells[key].letter;
+inp.classList.remove('bad'); inp.classList.add('ok');
+});
+}
+
+// SCRAMBLE
+let scrambleIndex=0;
+let scrambleOrder = [...words].sort(()=>Math.random()-0.5);
+function scrambleWord(w){
+let arr = w.split('');
+do{ arr.sort(()=>Math.random()-0.5); } while(arr.join('')===w);
+return arr.join('');
+}
+function renderScramble(){
+const w = scrambleOrder[scrambleIndex];
+const area = document.getElementById('scrambleArea');
+area.innerHTML =     `<div class="scramble-letters">${scrambleWord(w).toUpperCase()}</div>     <div style="font-family:Arial,sans-serif;font-size:0.85em;color:#9a6a85;margin-bottom:6px;">💡 Hint: ${defs[w]}</div>     <div>       <input type="text" class="text-answer" id="scrambleInput" placeholder="Type the word">       <button class="action" onclick="checkScramble('${w}')">✅ Check</button>     </div>     <div class="feedback" id="scrambleFeedback"></div>`  ;
+}
+function checkScramble(answer){
+const val = document.getElementById('scrambleInput').value.trim().toLowerCase();
+const fb = document.getElementById('scrambleFeedback');
+if(val===answer){
+fb.textContent="Correct!"; fb.className="feedback good";
+playCorrect();
+} else {
+fb.textContent="Not quite — try again"; fb.className="feedback bad";
+playWrong();
+}
+}
+function nextScramble(){
+playClick();
+scrambleIndex=(scrambleIndex+1)%scrambleOrder.length;
+renderScramble();
+}
+renderScramble();
+
+// MATCHING GAME
+let selectedWord=null, selectedDef=null, matchedCount=0;
+function buildMatch(){
+const wordsShuffled=[...words].sort(()=>Math.random()-0.5);
+const defsShuffled=[...words].sort(()=>Math.random()-0.5);
+const wCol=document.getElementById('matchWords');
+const dCol=document.getElementById('matchDefs');
+wCol.innerHTML=''; dCol.innerHTML='';
+wordsShuffled.forEach(w=>{
+const el=document.createElement('div');
+el.className='match-item';
+el.textContent=w;
+el.dataset.word=w;
+el.onclick=()=>selectMatchWord(el,w);
+wCol.appendChild(el);
+});
+defsShuffled.forEach(w=>{
+const el=document.createElement('div');
+el.className='match-item';
+el.textContent=defs[w];
+el.dataset.word=w;
+el.onclick=()=>selectMatchDef(el,w);
+dCol.appendChild(el);
+});
+}
+function selectMatchWord(el,w){
+if(el.classList.contains('matched'))return;
+playClick();
+document.querySelectorAll('#matchWords .match-item').forEach(x=>x.classList.remove('selected'));
+el.classList.add('selected');
+selectedWord={el,w};
+tryMatch();
+}
+function selectMatchDef(el,w){
+if(el.classList.contains('matched'))return;
+playClick();
+document.querySelectorAll('#matchDefs .match-item').forEach(x=>x.classList.remove('selected'));
+el.classList.add('selected');
+selectedDef={el,w};
+tryMatch();
+}
+function tryMatch(){
+if(selectedWord && selectedDef){
+if(selectedWord.w===selectedDef.w){
+selectedWord.el.classList.add('matched'); selectedWord.el.classList.remove('selected');
+selectedDef.el.classList.add('matched'); selectedDef.el.classList.remove('selected');
+matchedCount++;
+playCorrect();
+if(matchedCount===words.length){ confettiBurst(); playSparkle(); }
+} else {
+playWrong();
+selectedWord.el.classList.remove('selected');
+selectedDef.el.classList.remove('selected');
+}
+selectedWord=null; selectedDef=null;
+}
+}
+buildMatch();
+
+// FILL IN THE BLANK
+const fillData = [
+{sentence:"The garden had been ______ for years, full of weeds.", answer:"neglected"},
+{sentence:"He's been ______ about learning guitar — practicing every single day.", answer:"persistent"},
+{sentence:"Quitting a stable job to sail around the world felt like an ______ decision.", answer:"audacious"},
+{sentence:"Telling someone how you really feel can make you feel ______.", answer:"vulnerable"},
+{sentence:"The theater lights ______ slowly before the show began.", answer:"dimmed"},
+{sentence:"The old volcano is ______, but scientists still watch it closely.", answer:"dormant"},
+{sentence:"We didn't plan the trip — we ______ decided to go that morning.", answer:"spontaneously"}
+];
+function buildFillBlanks(){
+const area=document.getElementById('fillBlankArea');
+area.innerHTML = `<div class="banklist"><b>Word bank:</b> ${words.join(", ")}</div>`;
+fillData.forEach((item,i)=>{
+const div=document.createElement('div');
+div.className='fill-blank';
+div.innerHTML = `<div>${i+1}. ${item.sentence}</div>       <input type="text" class="text-answer" data-answer="${item.answer}" placeholder="your answer">       <span class="feedback" id="fillFb${i}"></span>`;
+area.appendChild(div);
+});
+}
+buildFillBlanks();
+function checkFillBlanks(){
+let correct=0;
+const inputs=document.querySelectorAll('#fillBlankArea input');
+inputs.forEach((inp,i)=>{
+const fb=document.getElementById('fillFb'+i);
+if(inp.value.trim().toLowerCase()===inp.dataset.answer){
+fb.textContent="Correct"; fb.className="feedback good"; correct++;
+} else {
+fb.textContent="✗ ("+inp.dataset.answer+")"; fb.className="feedback bad";
+}
+});
+document.getElementById('fillScore').textContent = correct+" / "+inputs.length+" correct";
+if(correct===inputs.length){ confettiBurst(); playSparkle(); } else { playWrong(); }
+}
+</script>
+</body>
+</html>
